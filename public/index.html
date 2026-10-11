@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pong 2D - Multiplayer</title>
+    <style>
+        body { background-color: #222; color: #fff; text-align: center; font-family: sans-serif; }
+        #status { margin-top: 20px; color: #0f0; }
+    </style>
+</head>
+<body>
+    <h1>Pong 2D</h1>
+    
+    <div id="lobby">
+        <p>Conectado ao servidor! Digite o código de uma sala:</p>
+        <input type="text" id="roomCode" placeholder="Ex: sala123">
+        <button onclick="joinRoom()">Entrar na Sala</button>
+    </div>
+
+    <div id="gameArea" style="display: none;">
+        <h2>Sala: <span id="displayRoom" style="color: #ffaa00;"></span></h2>
+        <h3>Seu Papel: <span id="displayRole" style="color: #00aaff;"></span></h3>
+        
+        <canvas id="gameCanvas" width="800" height="400" style="background: #000; border: 2px solid #fff;"></canvas>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+
+        function joinRoom() {
+            const room = document.getElementById('roomCode').value;
+            if (room.trim() !== '') {
+                socket.emit('join_room', { roomId: room });
+            }
+        }
+
+        socket.on('room_joined', (data) => {
+            document.getElementById('lobby').style.display = 'none';
+            document.getElementById('gameArea').style.display = 'block';
+            
+            document.getElementById('displayRoom').innerText = data.roomId;
+            document.getElementById('displayRole').innerText = data.role;
+        });
+
+        // ... (código anterior do joinRoom) ...
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Dimensões definidas no servidor
+        const config = { w: 800, h: 400, pw: 10, ph: 80, bs: 10 };
+
+        // Captura o teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp') socket.emit('player_input', { direction: -1 });
+            if (e.key === 'ArrowDown') socket.emit('player_input', { direction: 1 });
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                socket.emit('player_input', { direction: 0 }); // Para a raquete
+            }
+        });
+
+        socket.on('game_update', (state) => {
+            ctx.fillStyle = 'black';
+            ctx.fillRect(0, 0, config.w, config.h);
+
+            ctx.fillStyle = 'white';
+
+            ctx.fillRect(0, state.p1.y, config.pw, config.ph);
+
+            ctx.fillRect(config.w - config.pw, state.p2.y, config.pw, config.ph);
+
+            ctx.fillRect(state.ball.x, state.ball.y, config.bs, config.bs);
+
+            document.getElementById('displayRole').innerText = 
+                `Seu Papel: ${socket.role} | Placar: J1 (${state.score.p1}) x (${state.score.p2}) J2`;
+        });
+
+        socket.on('game_over', (data) => {
+            alert(`Fim de jogo! Vencedor: ${data.winner}`);
+        });
+    </script>
+</body>
+</html>
