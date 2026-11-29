@@ -1,20 +1,14 @@
 {
-  "name": "pong2d",
+  "name": "pong-2d-distribuido",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Pong 2D multiplayer em rede local com servidor autoritativo e itens bonus",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "test": "node --test test/gameRules.test.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
-    "express": "^5.3.0",
-    "socket.io": "^4.8.4"
-  },
-  "devDependencies": {
-    "nodemon": "^3.1.14"
+    "express": "^4.21.1",
+    "socket.io": "^4.8.1"
   }
 }

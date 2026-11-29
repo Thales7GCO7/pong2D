@@ -31,7 +31,7 @@ Um jogo Pong clássico multiplayer projetado para ser jogado em rede local atrav
 
 2.2. Linux/Mac: Abra o terminal e digite ip a ou ifconfig.
 
-3. No outro dispositivo, abra o navegador e acesse: http://SEU_IP_LOCAL:3000 (Ex: http://192.168.1.15:3000)
+3. No outro dispositivo, abra o navegador e acesse: http://SEU_IP_LOCAL:3000 (http://192.168.15.83:3000)
 
 4. Digite o mesmo nome de sala nos dois dispositivos para iniciar a partida.
 
