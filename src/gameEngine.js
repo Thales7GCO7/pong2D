@@ -47,6 +47,10 @@ function validateAndApplyInput(state, playerSlot, payload) {
 function stepPhysics(state) {
   state.version++;
 
+  const hitMargin = GAME_CONFIG.paddleHitMargin ?? 2;
+  const prevBallX = state.ball.x;
+  const prevBallY = state.ball.y;
+
   state.p1.y += state.p1.move * GAME_CONFIG.paddleSpeed;
   state.p2.y += state.p2.move * GAME_CONFIG.paddleSpeed;
 
@@ -56,21 +60,29 @@ function stepPhysics(state) {
   state.ball.x += state.ball.vx;
   state.ball.y += state.ball.vy;
 
+  // Teto e chão
   if (state.ball.y <= 0) {
     state.ball.y = 0;
-    state.ball.vy *= -1;
+    state.ball.vy = Math.abs(state.ball.vy);
   } else if (state.ball.y + GAME_CONFIG.ballSize >= GAME_CONFIG.height) {
     state.ball.y = GAME_CONFIG.height - GAME_CONFIG.ballSize;
-    state.ball.vy *= -1;
+    state.ball.vy = -Math.abs(state.ball.vy);
   }
 
   // Raquete 1 (esquerda)
-  if (
+  const p1Top = state.p1.y + hitMargin;
+  const p1Bottom = state.p1.y + GAME_CONFIG.paddleHeight - hitMargin;
+  const crossedP1Front =
     state.ball.vx < 0 &&
+    prevBallX >= GAME_CONFIG.paddleWidth &&
     state.ball.x <= GAME_CONFIG.paddleWidth &&
-    state.ball.x + GAME_CONFIG.ballSize >= 0 &&
-    state.ball.y + GAME_CONFIG.ballSize >= state.p1.y + GAME_CONFIG.paddlehitmargin &&
-    state.ball.y <= state.p1.y + GAME_CONFIG.paddleHeight - GAME_CONFIG.paddlehitmargin
+    prevBallY + GAME_CONFIG.ballSize > p1Top &&
+    prevBallY < p1Bottom;
+
+  if (
+    crossedP1Front &&
+    state.ball.y + GAME_CONFIG.ballSize >= p1Top &&
+    state.ball.y <= p1Bottom
   ) {
     state.ball.x = GAME_CONFIG.paddleWidth;
     state.ball.vx = Math.abs(state.ball.vx);
@@ -78,18 +90,25 @@ function stepPhysics(state) {
 
   // Raquete 2 (direita)
   const rightPaddleX = GAME_CONFIG.width - GAME_CONFIG.paddleWidth;
-  if (
+  const p2Top = state.p2.y + hitMargin;
+  const p2Bottom = state.p2.y + GAME_CONFIG.paddleHeight - hitMargin;
+  const crossedP2Front =
     state.ball.vx > 0 &&
+    prevBallX + GAME_CONFIG.ballSize <= rightPaddleX &&
     state.ball.x + GAME_CONFIG.ballSize >= rightPaddleX &&
-    state.ball.x <= GAME_CONFIG.width &&
-    state.ball.y + GAME_CONFIG.ballSize >= state.p2.y + GAME_CONFIG.paddlehitmargin &&
-    state.ball.y <= state.p2.y + GAME_CONFIG.paddleHeight - GAME_CONFIG.paddlehitmargin
+    prevBallY + GAME_CONFIG.ballSize > p2Top &&
+    prevBallY < p2Bottom;
+
+  if (
+    crossedP2Front &&
+    state.ball.y + GAME_CONFIG.ballSize >= p2Top &&
+    state.ball.y <= p2Bottom
   ) {
     state.ball.x = rightPaddleX - GAME_CONFIG.ballSize;
     state.ball.vx = -Math.abs(state.ball.vx);
   }
 
-  // Pontuacao
+  // Pontuação
   if (state.ball.x + GAME_CONFIG.ballSize < 0) {
     state.score.p2++;
     resetBall(state, -1);

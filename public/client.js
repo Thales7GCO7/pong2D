@@ -174,13 +174,50 @@ document.addEventListener('keyup', (e) => {
   if (e.key === 'ArrowUp' || e.key === 'ArrowDown') sendMove(0);
 });
 
-function bindTouch(id, dir) {
-  const el = document.getElementById(id);
-  el.addEventListener('touchstart', (e) => { e.preventDefault(); sendMove(dir); }, { passive: false });
-  el.addEventListener('touchend', (e) => { e.preventDefault(); sendMove(0); }, { passive: false });
+// --- CONTROLE TOUCHSCREEN (CELULAR) ---
+let lastTouchY = null;
+
+function handleTouchStart(e) {
+  if (appState.pollingEnabled) return;
+  if (appState.role !== 'Jogador 1' && appState.role !== 'Jogador 2') return;
+  if (appState.status !== 'playing') return;
+  if (!e.touches || e.touches.length === 0) return;
+
+  e.preventDefault();
+  lastTouchY = e.touches[0].clientY;
 }
-bindTouch('btnUp', -1);
-bindTouch('btnDown', 1);
+
+function handleTouchMove(e) {
+  if (appState.pollingEnabled) return;
+  if (appState.role !== 'Jogador 1' && appState.role !== 'Jogador 2') return;
+  if (appState.status !== 'playing') return;
+  if (!e.touches || e.touches.length === 0 || lastTouchY === null) return;
+
+  e.preventDefault();
+  const currentY = e.touches[0].clientY;
+  const deltaY = currentY - lastTouchY;
+  const deadZone = 4; // Evita oscilação por micro-tremores do dedo
+
+  if (deltaY < -deadZone) {
+    sendMove(-1);
+    lastTouchY = currentY;
+  } else if (deltaY > deadZone) {
+    sendMove(1);
+    lastTouchY = currentY;
+  }
+}
+
+function handleTouchEnd(e) {
+  e.preventDefault();
+  lastTouchY = null;
+  sendMove(0);
+}
+
+canvas.style.touchAction = 'none';
+canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
+canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
+canvas.addEventListener('touchend', handleTouchEnd, { passive: false });
+canvas.addEventListener('touchcancel', handleTouchEnd, { passive: false });
 
 // Eventos Socket.IO
 socket.on('ping_check', (p) => socket.emit('pong_check', p));

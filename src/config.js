@@ -9,7 +9,7 @@ const GAME_CONFIG = {
   winScore: 5,
   fps: 30,
   reconnectGraceMs: 25000, // Tempo para retomar papel ao recarregar a pagina
-  paddlehitmargin: 2
+  paddleHitMargin: 4
 };
 
 module.exports = { GAME_CONFIG };
